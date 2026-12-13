@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1774" height="887" viewBox="0 0 1774 887">
+  <title>Qbit-Ops — AI-native MLOps platform</title>
+  <desc>Куб вокруг нейросети на тонком основании. Левая и правая грани зеркальны относительно центрального ребра.</desc>
+  <defs>
+    <filter id="halo" x="-40%" y="-50%" width="180%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="bloom" x="-40%" y="-50%" width="180%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <radialGradient id="glass" cx="50%" cy="45%" r="62%">
+      <stop stop-color="#542aff" stop-opacity=".025"/>
+      <stop offset=".62" stop-color="#4528e7" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#9360ff" stop-opacity=".35"/>
+    </radialGradient>
+    <linearGradient id="roof" x2="0" y2="1">
+      <stop stop-color="#6f3aff" stop-opacity=".28"/>
+      <stop offset=".6" stop-color="#7834ff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#965dff" stop-opacity=".36"/>
+    </linearGradient>
+    <linearGradient id="lip">
+      <stop stop-color="#4338a3"/>
+      <stop offset=".35" stop-color="#100a31"/>
+      <stop offset=".5" stop-color="#442396"/>
+      <stop offset=".65" stop-color="#100a31"/>
+      <stop offset="1" stop-color="#4338a3"/>
+    </linearGradient>
+    <linearGradient id="shimmer" x2="0" y2="1">
+      <stop stop-color="#e0cfff"/>
+      <stop offset=".34" stop-color="#8364ff" stop-opacity=".35"/>
+      <stop offset=".65" stop-color="#8364ff" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#cba8ff"/>
+    </linearGradient>
+    <pattern id="roof-dots" patternUnits="userSpaceOnUse" width="8" height="4.25">
+      <path d="M2 1h.1 M6 3.125h.1" stroke="#cfacff" stroke-width="1.35" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="side-dots" patternUnits="userSpaceOnUse" width="16" height="20" patternTransform="skewY(16)">
+      <path d="M2 2v16 M6 2v16 M10 2v16 M14 2v16" stroke="#a27cff" stroke-width="1.45" stroke-dasharray=".1 3.9" stroke-linecap="round" opacity=".58"/>
+      <path d="M2 2h.1 M10 14h.1" stroke="#dfcaff" stroke-width="1.65" stroke-linecap="round" opacity=".76"/>
+    </pattern>
+    <!-- Local origin on the centre line of the cube. -->
+    <path id="top" d="M0 230 246 292 0 358 -246 292Z"/>
+    <path id="face" d="M-246 292 0 358 0 682 -246 606Z"/>
+    <g id="wall">
+      <use xlink:href="#face" fill="url(#glass)"/>
+      <use xlink:href="#face" fill="url(#side-dots)" opacity=".68"/>
+    </g>
+    <path id="frame" d="M0 230 246 292V606L0 682 -246 606V292Z M-246 292 0 358 246 292 M0 358V682"/>
+    <path id="base" d="M-280 607 0 694 280 607"/>
+    <path id="corners" d="M0 230h.1 M-246 292h.1 M246 292h.1 M0 358h.1 M-246 606h.1 M246 606h.1 M0 682h.1"/>
+  </defs>
+  <image width="1774" height="887" xlink:href="qbit-ops-cover-background.png"/>
+  <g transform="translate(1120 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A thin platform in the same orientation as the smaller pipeline nodes. -->
+    <path d="M-280 607 -246 597V606L0 682 246 606V597L280 607 0 694Z" fill="#5737db" fill-opacity=".41" stroke="#825bff"/>
+    <path d="M-280 607 0 694 280 607V620L0 708 -280 620Z" fill="url(#lip)"/>
+    <path d="M-280 620 0 708 280 620" stroke="#7753ff" stroke-width="1.6" stroke-dasharray=".4 3.6"/>
+    <use xlink:href="#base" stroke="#6520ff" stroke-width="10" filter="url(#halo)"/>
+    <use xlink:href="#base" stroke="#9452ff" stroke-width="4" filter="url(#bloom)"/>
+    <use xlink:href="#base" stroke="#ab97ff" stroke-width="1.6"/>
+    <!-- Receding edges, point surfaces, and illuminated front frame. -->
+    <path d="M-246 606 0 534.6 246 606 M0 230V534.6" stroke="#b19aff" stroke-width="1.2" stroke-dasharray=".4 3.4" opacity=".38"/>
+    <use xlink:href="#wall"/>
+    <use xlink:href="#wall" transform="scale(-1 1)"/>
+    <use xlink:href="#top" fill="url(#roof)"/>
+    <use xlink:href="#top" fill="url(#roof-dots)" opacity=".78"/>
+    <use xlink:href="#frame" stroke="#6c15ff" stroke-width="13" filter="url(#halo)" opacity=".88"/>
+    <use xlink:href="#frame" stroke="#9e45ff" stroke-width="5.6" filter="url(#bloom)"/>
+    <use xlink:href="#frame" stroke="url(#shimmer)" stroke-width="2.5"/>
+    <use xlink:href="#frame" stroke="#f3eaff" stroke-width="1.7" stroke-dasharray=".75 2.45"/>
+    <use xlink:href="#corners" stroke="#b695ff" stroke-width="11" filter="url(#bloom)"/>
+    <use xlink:href="#corners" stroke="#fffaff" stroke-width="4.5"/>
+    <circle cx="167" cy="283" r="5" fill="#fff9de" stroke="#ffb331"/>
+  </g>
+</svg>
