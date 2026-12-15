@@ -13,7 +13,7 @@ kube() {
 namespaces=()
 cleanup() {
   if (( ${#namespaces[@]} )); then
-    kube delete namespace "${namespaces[@]}" --ignore-not-found --wait=false >&2
+    kube delete namespace "${namespaces[@]}" --ignore-not-found --wait=true --timeout=120s >&2
   fi
 }
 trap cleanup EXIT
@@ -65,7 +65,7 @@ first_ip=$(kube -n "$first" get pod probe -o jsonpath='{.status.podIP}')
 second_ip=$(kube -n "$second" get pod probe -o jsonpath='{.status.podIP}')
 
 request() {
-  kube -n "$1" exec probe -- wget -T 2 -qO- "http://$2:8080/"
+  python3 deploy/kind/request.py "$kubeconfig" "$1" "$2"
 }
 
 expect_success() {
