@@ -16,4 +16,12 @@ metadata:
 data:
   profile: {{ .Values.profile | quote }}
   relay.enabled: {{ .Values.relay.enabled | quote }}
-  outbox.maxPendingRows: {{ .Values.outbox.maxPendingRows | quote }}
+  outbox.maxPendingRows: {{ .Values.outbox.maxPendingRows | int64 | quote }}
+  outbox.stopReserveRows: {{ .Values.outbox.stopReserveRows | int64 | quote }}
+  storage.bucket: {{ .Values.storage.bucket | quote }}
+  storage.bucketQuotaBytes: {{ .Values.storage.bucketQuotaBytes | int64 | quote }}
+  storage.stopReserveBytes: {{ .Values.storage.stopReserveBytes | int64 | quote }}
+  storage.nodeFreeReserveBytes: {{ .Values.storage.nodeFreeReserveBytes | int64 | quote }}
+  artifacts.maxSizeBytes: {{ .Values.artifacts.maxSizeBytes | int64 | quote }}
+  artifacts.checkParallelism: {{ .Values.artifacts.checkParallelism | int64 | quote }}
+  artifacts.verifierTempBytes: {{ .Values.artifacts.verifierTempBytes | int64 | quote }}

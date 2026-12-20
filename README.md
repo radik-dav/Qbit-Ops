@@ -54,7 +54,7 @@ target/debug/qbit provisioner
 
 Запуск, удаление и проверка сетевой изоляции описаны в [инструкции для kind](deploy/kind/README.md).
 
-Инфраструктура разворачивается Helm-чартом в двух профилях: `just up` поднимает полный профиль с PostgreSQL, Garage, Keycloak и Kafka, `just up lite` — без Kafka. `just down` удаляет релиз и данные. Команды, замеры памяти и запас на один Job приведены в [инструкции чарта](deploy/helm/README.md).
+Инфраструктура разворачивается Helm-чартом в двух профилях: `just up` поднимает полный профиль с PostgreSQL, Garage, Keycloak и Kafka, `just up lite` — без Kafka. `just down` удаляет релиз и данные. Команды, замеры памяти, замеры S3 и запас на один Job приведены в [инструкции чарта](deploy/helm/README.md); лимиты артефакта, проверок и outbox — в [ADR 0003](docs/adr/0003-storage-budgets.md).
 
 Для работы с планом нужны Git и Python 3.9+. Команды запускаются из корня проекта.
 

@@ -26,3 +26,6 @@ infra-check:
 
 infra-measure:
     python3 deploy/helm/infra.py measure
+
+s3-measure:
+    python3 deploy/helm/s3_measure.py

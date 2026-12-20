@@ -14,6 +14,9 @@ CHART = ROOT / "deploy/helm/qbit-ops"
 RELEASE = NAMESPACE = "qbit-ops"
 KUBECONFIG = ROOT / ".kube/qbit-ops"
 CREDENTIALS = ROOT / ".kube/qbit-ops-credentials.yaml"
+GARAGE_KEY_FILE = ROOT / ".kube/qbit-ops-garage-key.json"
+GARAGE_BUCKET = "qbit-ops"
+GARAGE_KEY = "qbit-ops"
 COMPONENTS = {
     "full": {"platform", "postgresql", "garage", "keycloak", "kafka"},
     "lite": {"platform", "postgresql", "garage", "keycloak"},
@@ -109,8 +112,7 @@ def up(profile):
 
 def garage(*args, attempts=1):
     for attempt in range(attempts):
-        result = kube("exec", "--namespace", NAMESPACE, "deploy/garage", "--",
-                      "/garage", "-c", "/etc/garage.toml", *args, timeout=60, check=False)
+        result = garage_call(*args)
         if result.returncode == 0:
             return result.stdout
         if attempt == attempts - 1:
@@ -118,25 +120,60 @@ def garage(*args, attempts=1):
         time.sleep(5)
 
 
+def garage_call(*args):
+    return kube("exec", "--namespace", NAMESPACE, "deploy/garage", "--",
+                "/garage", "-c", "/etc/garage.toml", *args, timeout=60, check=False)
+
+
+def config_value(name):
+    escaped = name.replace(".", "\\.")
+    value = kube("get", "configmap", "qbit-ops-platform", "--namespace", NAMESPACE,
+                 "-o", f"jsonpath={{.data.{escaped}}}").stdout.strip()
+    if not value:
+        raise Failure(f"В ConfigMap qbit-ops-platform отсутствует {name}.")
+    return value
+
+
 def bootstrap_garage():
-    if "NO ROLE ASSIGNED" not in garage("status", attempts=13):
-        return
-    node_id = re.match(r"[0-9a-f]{64}(?=@)", garage("node", "id"))
-    if node_id is None:
-        raise Failure("Garage не вернул идентификатор узла.")
-    garage("layout", "assign", "-z", "local", "-c", "10G", node_id[0])
-    garage("layout", "apply", "--version", "1")
-    print("Раскладка Garage назначена.")
+    if "NO ROLE ASSIGNED" in garage("status", attempts=13):
+        node_id = re.match(r"[0-9a-f]{64}(?=@)", garage("node", "id"))
+        if node_id is None:
+            raise Failure("Garage не вернул идентификатор узла.")
+        garage("layout", "assign", "-z", "local", "-c", "10G", node_id[0])
+        garage("layout", "apply", "--version", "1")
+        print("Раскладка Garage назначена.")
+    bucket = config_value("storage.bucket")
+    if garage_call("bucket", "info", bucket).returncode != 0:
+        garage("bucket", "create", bucket)
+    if garage_call("key", "info", GARAGE_KEY).returncode != 0:
+        garage("key", "create", GARAGE_KEY)
+    garage("bucket", "allow", bucket, "--key", GARAGE_KEY, "--read", "--write")
+    garage("bucket", "set-quotas", bucket, "--max-size", config_value("storage.bucketQuotaBytes"))
+    credential = {
+        "accessKeyId": garage("key", "info", "--key-id", GARAGE_KEY).strip(),
+        "secretAccessKey": garage("key", "info", "--secret-key", GARAGE_KEY).strip(),
+        "bucket": bucket,
+        "region": "garage",
+    }
+    if not credential["accessKeyId"] or not credential["secretAccessKey"]:
+        raise Failure("Garage не вернул ключ S3.")
+    descriptor = os.open(GARAGE_KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(descriptor, "w") as handle:
+        json.dump(credential, handle, indent=2)
+        handle.write("\n")
+    print(f"Бакет {bucket} и ключ S3 {GARAGE_KEY} готовы.")
 
 
 def down():
     if release_installed():
         helm("uninstall", RELEASE, "--namespace", NAMESPACE, "--wait", "--timeout", "2m")
         kube("delete", "namespace", NAMESPACE, "--wait", "--timeout", "120s")
-        CREDENTIALS.unlink()
+        CREDENTIALS.unlink(missing_ok=True)
+        GARAGE_KEY_FILE.unlink(missing_ok=True)
         print("Релиз, данные и локальные секреты удалены. Кластер kind сохранён.")
     else:
         CREDENTIALS.unlink(missing_ok=True)
+        GARAGE_KEY_FILE.unlink(missing_ok=True)
         print("Релиз не установлен.")
 
 
@@ -169,6 +206,20 @@ def check_render():
         expected = "true" if "kafka" in components else "false"
         if relay is None or relay[1] != expected:
             raise Failure(f"Профиль {profile}: relay.enabled должен быть {expected}")
+        limits = {}
+        for key in ("outbox.maxPendingRows", "outbox.stopReserveRows",
+                    "storage.bucketQuotaBytes", "storage.stopReserveBytes", "storage.nodeFreeReserveBytes",
+                    "artifacts.maxSizeBytes", "artifacts.checkParallelism", "artifacts.verifierTempBytes"):
+            match = re.search(rf'^  {re.escape(key)}: "(\d+)"$', result.stdout, re.M)
+            if match is None:
+                raise Failure(f"Профиль {profile}: в ConfigMap отсутствует {key}")
+            limits[key] = int(match[1])
+        if f'  storage.bucket: "{GARAGE_BUCKET}"' not in result.stdout:
+            raise Failure(f"Профиль {profile}: storage.bucket должен быть {GARAGE_BUCKET}")
+        if limits["artifacts.verifierTempBytes"] < limits["artifacts.maxSizeBytes"] * limits["artifacts.checkParallelism"]:
+            raise Failure("Профиль " + profile + ": artifacts.verifierTempBytes меньше maxSizeBytes × checkParallelism")
+        if limits["storage.bucketQuotaBytes"] <= limits["storage.stopReserveBytes"]:
+            raise Failure(f"Профиль {profile}: storage.stopReserveBytes должен быть меньше квоты бакета")
         print(f"Рендер {profile}: {sorted(components)}, relay.enabled={expected}.")
     invalid = render("lite", ("--set", "relay.enabled=true"))
     if invalid.returncode == 0 or "relay.enabled" not in invalid.stderr:
@@ -205,6 +256,11 @@ def check_live():
         if expected not in response:
             raise Failure(f"{service}:{port}{path} вернул код {result.returncode}: {response.strip()[:200]}")
         print(f"{service}:{port}{path} отвечает.")
+    if not GARAGE_KEY_FILE.exists():
+        raise Failure("Не найден локальный ключ S3. Выполните `just up <full|lite>`.")
+    bucket = config_value("storage.bucket")
+    garage("bucket", "info", bucket)
+    print(f"Garage: бакет {bucket} и ключ S3 готовы.")
 
     if "kafka" in COMPONENTS[profile]:
         topic = "qbit-ops-check"
