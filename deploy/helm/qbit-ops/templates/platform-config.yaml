@@ -1,0 +1,19 @@
+{{- $profiles := list "full" "lite" -}}
+{{- if not (has .Values.profile $profiles) -}}
+{{- fail (printf "Неизвестный профиль %q. Ожидался full или lite." .Values.profile) -}}
+{{- end -}}
+{{- if and .Values.relay.enabled (not .Values.kafka.enabled) -}}
+{{- fail "relay.enabled требует kafka.enabled. В облегчённом профиле relay отключён." -}}
+{{- end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qbit-ops-platform
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    app.kubernetes.io/component: platform
+    qbit-ops.local/profile: {{ .Values.profile }}
+data:
+  profile: {{ .Values.profile | quote }}
+  relay.enabled: {{ .Values.relay.enabled | quote }}
+  outbox.maxPendingRows: {{ .Values.outbox.maxPendingRows | quote }}

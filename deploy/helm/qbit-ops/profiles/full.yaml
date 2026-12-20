@@ -1,0 +1,7 @@
+profile: full
+
+relay:
+  enabled: true
+
+kafka:
+  enabled: true

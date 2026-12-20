@@ -1,0 +1,62 @@
+profile: full
+
+imagePullPolicy: IfNotPresent
+storageClass: standard
+
+relay:
+  enabled: true
+
+outbox:
+  maxPendingRows: 20000
+
+postgresql:
+  image: postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
+  user: qbit
+  database: qbit
+  persistence:
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+garage:
+  image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+  s3Region: garage
+  persistence:
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 30m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+keycloak:
+  image: quay.io/keycloak/keycloak:26.8@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+  adminUser: admin
+  resources:
+    requests:
+      cpu: 200m
+      memory: 400Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+
+kafka:
+  enabled: true
+  image: apache/kafka:4.1.1@sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40
+  heap: -Xms256m -Xmx512m
+  persistence:
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 300m
+      memory: 384Mi
+    limits:
+      cpu: 1500m
+      memory: 1Gi

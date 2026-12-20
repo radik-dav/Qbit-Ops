@@ -14,3 +14,15 @@ kind-down:
 
 kind-check:
     bash deploy/kind/check-network-policy.sh
+
+up profile="full":
+    python3 deploy/helm/infra.py up "{{profile}}"
+
+down:
+    python3 deploy/helm/infra.py down
+
+infra-check:
+    python3 deploy/helm/infra.py check
+
+infra-measure:
+    python3 deploy/helm/infra.py measure
