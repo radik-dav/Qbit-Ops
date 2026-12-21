@@ -1,0 +1,86 @@
+{{- $labels := dict "component" "postgresql" "instance" .Release.Name }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgresql
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.postgresql.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgresql
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  selector:
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+  ports:
+    - name: postgresql
+      port: 5432
+      targetPort: postgresql
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgresql
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "qbit-ops.selectorLabels" $labels | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+      labels:
+        {{- include "qbit-ops.labels" . | nindent 8 }}
+        {{- include "qbit-ops.selectorLabels" $labels | nindent 8 }}
+    spec:
+      containers:
+        - name: postgresql
+          image: {{ .Values.postgresql.image }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - name: postgresql
+              containerPort: 5432
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_USER
+              value: {{ .Values.postgresql.user }}
+            - name: POSTGRES_DB
+              value: {{ .Values.postgresql.database }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-auth
+                  key: password
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, {{ .Values.postgresql.user }}, -d, {{ .Values.postgresql.database }}]
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: postgresql
+          resources: {{- toYaml .Values.postgresql.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: postgresql

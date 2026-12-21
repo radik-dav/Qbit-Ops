@@ -1,0 +1,97 @@
+{{- $labels := dict "component" "garage" "instance" .Release.Name }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: garage
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: {{ .Values.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.garage.persistence.size }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: garage
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  selector:
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+  ports:
+    - name: s3
+      port: 3900
+      targetPort: s3
+    - name: rpc
+      port: 3901
+      targetPort: rpc
+    - name: admin
+      port: 3903
+      targetPort: admin
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: garage
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "qbit-ops.selectorLabels" $labels | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+      labels:
+        {{- include "qbit-ops.labels" . | nindent 8 }}
+        {{- include "qbit-ops.selectorLabels" $labels | nindent 8 }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: garage
+          image: {{ .Values.garage.image }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          command: [/garage]
+          args: [server]
+          ports:
+            - name: s3
+              containerPort: 3900
+            - name: rpc
+              containerPort: 3901
+            - name: admin
+              containerPort: 3903
+          readinessProbe:
+            tcpSocket:
+              port: s3
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: rpc
+          resources: {{- toYaml .Values.garage.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /etc/garage.toml
+              subPath: garage.toml
+            - name: data
+              mountPath: /var/lib/garage
+      volumes:
+        - name: config
+          secret:
+            secretName: garage-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: garage

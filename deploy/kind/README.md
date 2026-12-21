@@ -10,6 +10,7 @@
 | Kubernetes | 1.34.11 |
 | kubectl | 1.34.1 |
 | Docker Engine | 28.5.1 |
+| helm | 4.3.3 |
 | just | 1.59.0 |
 
 Встроенный kindnet применяет NetworkPolicy. После создания кластера команда закрепляет образ DaemonSet по digest. При начальной установке kind использует образ по тегу из своей конфигурации. Образ Kubernetes взят из [релиза kind v0.33.0](https://github.com/kubernetes-sigs/kind/releases/tag/v0.33.0).
@@ -19,9 +20,9 @@
 | Узел Kubernetes | `kindest/node:v1.34.11@sha256:44e222ee2132dab25ff87301682f89eb82c7880ea3a1bf543bfe9708fd08d67d` | `linux/arm64`, `linux/amd64` |
 | CNI после запуска | `kindest/kindnetd:v20260820-69b56db7@sha256:526969f0a1a7a788a7a96f53a4ad3b51607bde7bb2841edf52a02916e8d52650` | `linux/arm64`, `linux/amd64` |
 | Сетевые пробы | `busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec` | `linux/arm64`, `linux/amd64` |
-| Kafka для полного профиля M0.4 | `apache/kafka:4.1.1@sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40` | `linux/arm64`, `linux/amd64` |
+| Kafka полного профиля | `apache/kafka:4.1.1@sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40` | `linux/arm64`, `linux/amd64` |
 
-Digest указывает на индекс образа. Платформы можно повторно сверить командой `docker buildx imagetools inspect <образ>`. Kafka пока проверена по индексу. Развёртывание Kafka и Helm-профили входят в M0.4.
+Digest указывает на индекс образа. Платформы можно повторно сверить командой `docker buildx imagetools inspect <образ>`. Kafka запущена на arm64 в полном профиле. Состав профилей и остальные образы описаны в [инструкции чарта](../helm/README.md).
 
 ## Запуск и проверка
 

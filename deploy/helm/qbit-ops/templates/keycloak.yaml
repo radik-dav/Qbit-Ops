@@ -1,0 +1,67 @@
+{{- $labels := dict "component" "keycloak" "instance" .Release.Name }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  selector:
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  labels:
+    {{- include "qbit-ops.labels" . | nindent 4 }}
+    {{- include "qbit-ops.selectorLabels" $labels | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "qbit-ops.selectorLabels" $labels | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secrets: {{ include (print $.Template.BasePath "/secrets.yaml") . | sha256sum }}
+      labels:
+        {{- include "qbit-ops.labels" . | nindent 8 }}
+        {{- include "qbit-ops.selectorLabels" $labels | nindent 8 }}
+    spec:
+      containers:
+        - name: keycloak
+          image: {{ .Values.keycloak.image }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          args: [start-dev]
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: KC_BOOTSTRAP_ADMIN_USERNAME
+              value: {{ .Values.keycloak.adminUser }}
+            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-admin
+                  key: password
+          startupProbe:
+            httpGet:
+              path: /realms/master/.well-known/openid-configuration
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /realms/master/.well-known/openid-configuration
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+          resources: {{- toYaml .Values.keycloak.resources | nindent 12 }}
