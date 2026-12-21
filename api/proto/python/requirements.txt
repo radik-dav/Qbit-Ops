@@ -1,0 +1,6 @@
+grpcio==1.76.0
+grpcio-tools==1.76.0
+protobuf==6.33.6
+rfc8785==0.1.4
+setuptools==80.9.0
+typing-extensions==4.15.0

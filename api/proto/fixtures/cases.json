@@ -1,0 +1,412 @@
+{
+  "limits": {
+    "cpu_millis": 4000,
+    "memory_mib": 8192,
+    "gpu": 2
+  },
+  "valid": [
+    {
+      "name": "reference",
+      "input": "valid/reference.json",
+      "canonical": "canonical/reference.json",
+      "sha256": "91262f8605866814a5b23b860f684008d5886563f886c2da0ab7fd693200fe97"
+    },
+    {
+      "name": "permuted",
+      "input": "valid/permuted.json",
+      "canonical": "canonical/reference.json",
+      "sha256": "91262f8605866814a5b23b860f684008d5886563f886c2da0ab7fd693200fe97"
+    },
+    {
+      "name": "explicit-defaults",
+      "input": "valid/explicit-defaults.json",
+      "canonical": "canonical/reference.json",
+      "sha256": "91262f8605866814a5b23b860f684008d5886563f886c2da0ab7fd693200fe97"
+    },
+    {
+      "name": "already-canonical",
+      "input": "canonical/reference.json",
+      "canonical": "canonical/reference.json",
+      "sha256": "91262f8605866814a5b23b860f684008d5886563f886c2da0ab7fd693200fe97"
+    },
+    {
+      "name": "command-order",
+      "input": "valid/command-order.json",
+      "canonical": "canonical/command-order.json",
+      "sha256": "368cabb24136934a526d6cb9df05be113ebe3cfc6eaace5494f117b9825f4025"
+    },
+    {
+      "name": "execution-timeout",
+      "input": "valid/execution-timeout.json",
+      "canonical": "canonical/execution-timeout.json",
+      "sha256": "55dabf79f32c6e1af23e17c95b134e735de75c8ab5420de599bf44f0c301a415"
+    },
+    {
+      "name": "port-bindings",
+      "input": "valid/port-bindings.json",
+      "canonical": "canonical/port-bindings.json",
+      "sha256": "62458ce3689b383a4144b8e80c7b81cb82e16b543d730fc895ca7b275f0d5737"
+    },
+    {
+      "name": "absent-default",
+      "input": "valid/absent-default.json",
+      "canonical": "canonical/absent-default.json",
+      "sha256": "36e3788acf0773f3f4858f0416d8fefa730e7d233f94e297a70726fd0e890fd4"
+    },
+    {
+      "name": "fan-out",
+      "input": "valid/fan-out.json",
+      "canonical": "canonical/fan-out.json",
+      "sha256": "66dddfcbfd689e9e95fd8cf3977466b2bd9fa4b3b446b903be6e2dff4e0461b3"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "invalid-utf8",
+      "input": "invalid/invalid-utf8.utf8",
+      "code": "invalid_utf8",
+      "path": ""
+    },
+    {
+      "name": "invalid-json",
+      "input": "invalid/invalid-json.json",
+      "code": "invalid_json",
+      "path": ""
+    },
+    {
+      "name": "unsupported-schema",
+      "input": "invalid/unsupported-schema.json",
+      "code": "unsupported_schema",
+      "path": "/schema"
+    },
+    {
+      "name": "missing-steps",
+      "input": "invalid/missing-steps.json",
+      "code": "missing_field",
+      "path": "/steps"
+    },
+    {
+      "name": "empty-graph",
+      "input": "invalid/empty-graph.json",
+      "code": "invalid_value",
+      "path": "/steps"
+    },
+    {
+      "name": "duplicate-step",
+      "input": "invalid/duplicate-step.json",
+      "code": "duplicate_name",
+      "path": "/steps/1/id",
+      "step_id": "clean"
+    },
+    {
+      "name": "duplicate-parameter",
+      "input": "invalid/duplicate-parameter.json",
+      "code": "duplicate_name",
+      "path": "/parameters/1/name"
+    },
+    {
+      "name": "reserved-replicas",
+      "input": "invalid/reserved-replicas.json",
+      "code": "reserved_field",
+      "path": "/steps/0/replicas",
+      "step_id": "clean"
+    },
+    {
+      "name": "unknown-field",
+      "input": "invalid/unknown-field.json",
+      "code": "unknown_field",
+      "path": "/steps/0",
+      "step_id": "clean"
+    },
+    {
+      "name": "null-cache",
+      "input": "invalid/null-cache.json",
+      "code": "invalid_type",
+      "path": "/steps/0/cache",
+      "step_id": "clean"
+    },
+    {
+      "name": "missing-image",
+      "input": "invalid/missing-image.json",
+      "code": "missing_field",
+      "path": "/steps/0/image",
+      "step_id": "clean"
+    },
+    {
+      "name": "empty-command",
+      "input": "invalid/empty-command.json",
+      "code": "invalid_value",
+      "path": "/steps/0/command",
+      "step_id": "clean"
+    },
+    {
+      "name": "invalid-command-item",
+      "input": "invalid/invalid-command-item.json",
+      "code": "invalid_type",
+      "path": "/steps/0/command/3",
+      "step_id": "clean"
+    },
+    {
+      "name": "zero-cpu",
+      "input": "invalid/zero-cpu.json",
+      "code": "invalid_value",
+      "path": "/steps/0/resources/cpu_millis",
+      "step_id": "clean"
+    },
+    {
+      "name": "cpu-limit",
+      "input": "invalid/cpu-limit.json",
+      "code": "resource_limit",
+      "path": "/steps/0/resources/cpu_millis",
+      "step_id": "clean"
+    },
+    {
+      "name": "uint32-overflow",
+      "input": "invalid/uint32-overflow.json",
+      "code": "invalid_value",
+      "path": "/steps/0/resources/memory_mib",
+      "step_id": "clean"
+    },
+    {
+      "name": "zero-retry",
+      "input": "invalid/zero-retry.json",
+      "code": "invalid_value",
+      "path": "/steps/0/retry/max_attempts",
+      "step_id": "clean"
+    },
+    {
+      "name": "zero-timeout",
+      "input": "invalid/zero-timeout.json",
+      "code": "invalid_value",
+      "path": "/steps/0/timeouts/execution_seconds",
+      "step_id": "clean"
+    },
+    {
+      "name": "missing-source",
+      "input": "invalid/missing-source.json",
+      "code": "missing_field",
+      "path": "/steps/0/inputs/0/source",
+      "step_id": "clean",
+      "port": "raw"
+    },
+    {
+      "name": "unknown-source",
+      "input": "invalid/unknown-source.json",
+      "code": "unknown_source",
+      "path": "/steps/0/inputs/0/source/external_input",
+      "step_id": "clean",
+      "port": "raw"
+    },
+    {
+      "name": "multiple-sources",
+      "input": "invalid/multiple-sources.json",
+      "code": "invalid_source",
+      "path": "/steps/0/inputs/0/source",
+      "step_id": "clean",
+      "port": "raw"
+    },
+    {
+      "name": "duplicate-port",
+      "input": "invalid/duplicate-port.json",
+      "code": "duplicate_name",
+      "path": "/steps/0/outputs/0/name",
+      "step_id": "clean",
+      "port": "dup"
+    },
+    {
+      "name": "self-cycle",
+      "input": "invalid/self-cycle.json",
+      "code": "cycle",
+      "path": "/steps/0/inputs/0/source/step_output",
+      "step_id": "clean",
+      "port": "raw"
+    },
+    {
+      "name": "separate-cycle",
+      "input": "invalid/separate-cycle.json",
+      "code": "cycle",
+      "path": "/steps/2/inputs/0/source/step_output",
+      "step_id": "b",
+      "port": "in"
+    },
+    {
+      "name": "format-mismatch",
+      "input": "invalid/format-mismatch.json",
+      "code": "type_mismatch",
+      "path": "/steps/0/inputs/0/type",
+      "step_id": "clean",
+      "port": "raw"
+    },
+    {
+      "name": "type-mismatch",
+      "input": "invalid/type-mismatch.json",
+      "code": "type_mismatch",
+      "path": "/steps/0/inputs/0/type",
+      "step_id": "clean",
+      "port": "limit"
+    },
+    {
+      "name": "unknown-type",
+      "input": "invalid/unknown-type.json",
+      "code": "unknown_type",
+      "path": "/parameters/0/type/kind"
+    },
+    {
+      "name": "int64-overflow",
+      "input": "invalid/int64-overflow.json",
+      "code": "invalid_value",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "int64-number",
+      "input": "invalid/int64-number.json",
+      "code": "invalid_type",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "int64-negative-zero",
+      "input": "invalid/int64-negative-zero.json",
+      "code": "invalid_value",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "int64-leading-zero",
+      "input": "invalid/int64-leading-zero.json",
+      "code": "invalid_value",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "default-type-mismatch",
+      "input": "invalid/default-type-mismatch.json",
+      "code": "invalid_type",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "nan",
+      "input": "invalid/nan.json",
+      "code": "invalid_number",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "infinity",
+      "input": "invalid/infinity.json",
+      "code": "invalid_number",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "negative-infinity",
+      "input": "invalid/negative-infinity.json",
+      "code": "invalid_number",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "float64-overflow",
+      "input": "invalid/float64-overflow.json",
+      "code": "invalid_number",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "nested-duplicate-key",
+      "input": "invalid/nested-duplicate-key.json",
+      "code": "duplicate_key",
+      "path": "/steps/0/resources/cpu_millis"
+    },
+    {
+      "name": "negative-gpu",
+      "input": "invalid/negative-gpu.json",
+      "code": "invalid_value",
+      "path": "/steps/0/resources/gpu",
+      "step_id": "clean"
+    },
+    {
+      "name": "uint32-exponent",
+      "input": "invalid/uint32-exponent.json",
+      "code": "invalid_value",
+      "path": "/steps/0/resources/cpu_millis",
+      "step_id": "clean"
+    },
+    {
+      "name": "command-first-empty",
+      "input": "invalid/command-first-empty.json",
+      "code": "invalid_value",
+      "path": "/steps/0/command/0",
+      "step_id": "clean"
+    },
+    {
+      "name": "missing-producer-output",
+      "input": "invalid/missing-producer-output.json",
+      "code": "unknown_source",
+      "path": "/steps/0/inputs/0/source/step_output/port",
+      "step_id": "clean",
+      "port": "source"
+    },
+    {
+      "name": "escaped-duplicate-key",
+      "input": "invalid/escaped-duplicate-key.json",
+      "code": "duplicate_key",
+      "path": "/schema"
+    },
+    {
+      "name": "private-duplicate-key",
+      "input": "invalid/private-duplicate-key.json",
+      "code": "duplicate_key",
+      "path": "/parameters/0/default"
+    },
+    {
+      "name": "lone-surrogate",
+      "input": "invalid/lone-surrogate.json",
+      "code": "invalid_json",
+      "path": ""
+    },
+    {
+      "name": "memory-mib-limit",
+      "input": "invalid/memory-mib-limit.json",
+      "code": "resource_limit",
+      "path": "/steps/0/resources/memory_mib",
+      "step_id": "clean"
+    },
+    {
+      "name": "gpu-limit",
+      "input": "invalid/gpu-limit.json",
+      "code": "resource_limit",
+      "path": "/steps/0/resources/gpu",
+      "step_id": "clean"
+    },
+    {
+      "name": "null-steps",
+      "input": "invalid/null-steps.json",
+      "code": "invalid_type",
+      "path": "/steps"
+    },
+    {
+      "name": "depth-64",
+      "input": "invalid/depth-64.json",
+      "code": "invalid_type",
+      "path": ""
+    },
+    {
+      "name": "depth-65",
+      "input": "invalid/depth-65.json",
+      "code": "invalid_json",
+      "path": ""
+    },
+    {
+      "name": "utf8-bom",
+      "input": "invalid/utf8-bom.utf8",
+      "code": "invalid_json",
+      "path": ""
+    },
+    {
+      "name": "utf16-document",
+      "input": "invalid/utf16-document.utf16",
+      "code": "invalid_utf8",
+      "path": ""
+    },
+    {
+      "name": "equal-duplicate-keys",
+      "input": "invalid/equal-duplicate-keys.json",
+      "code": "duplicate_key",
+      "path": "/schema"
+    }
+  ]
+}

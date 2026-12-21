@@ -1,0 +1,184 @@
+{
+  "schema": "qbit.ops.pipeline.v1",
+  "steps": [
+    {
+      "id": "clean",
+      "image": "qbit-example:v1",
+      "command": [
+        "python",
+        "step.py",
+        "sample-command-marker"
+      ],
+      "resources": {
+        "cpu_millis": 500,
+        "memory_mib": 128
+      },
+      "timeouts": {
+        "startup_seconds": 30,
+        "execution_seconds": 60
+      },
+      "inputs": [
+        {
+          "name": "raw",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          },
+          "source": {
+            "external_input": "raw"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ready",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "image": "qbit-example:v1",
+      "command": [
+        "python",
+        "step.py",
+        "sample-command-marker"
+      ],
+      "resources": {
+        "cpu_millis": 500,
+        "memory_mib": 128
+      },
+      "timeouts": {
+        "startup_seconds": 30,
+        "execution_seconds": 60
+      },
+      "inputs": [
+        {
+          "name": "train",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          },
+          "source": {
+            "external_input": "eval"
+          }
+        },
+        {
+          "name": "limit",
+          "type": {
+            "kind": "int64"
+          },
+          "source": {
+            "parameter": "max"
+          }
+        },
+        {
+          "name": "eval",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          },
+          "source": {
+            "step_output": {
+              "step_id": "clean",
+              "port": "ready"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "metrics",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          }
+        },
+        {
+          "name": "model",
+          "type": {
+            "kind": "artifact",
+            "format": "table/v1"
+          }
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "max",
+      "type": {
+        "kind": "int64"
+      },
+      "default": "9223372036854775807"
+    },
+    {
+      "name": "min",
+      "type": {
+        "kind": "int64"
+      },
+      "default": "-9223372036854775808"
+    },
+    {
+      "name": "",
+      "type": {
+        "kind": "bool"
+      },
+      "default": false
+    },
+    {
+      "name": "😀",
+      "type": {
+        "kind": "string"
+      },
+      "default": ""
+    },
+    {
+      "name": "1e21",
+      "type": {
+        "kind": "float64"
+      },
+      "default": 1e+21
+    },
+    {
+      "name": "1e-7",
+      "type": {
+        "kind": "float64"
+      },
+      "default": 1e-07
+    },
+    {
+      "name": "zero",
+      "type": {
+        "kind": "float64"
+      },
+      "default": -0.0
+    },
+    {
+      "name": "label",
+      "type": {
+        "kind": "string"
+      },
+      "default": "тест 😀\n\u000f/"
+    }
+  ],
+  "external_inputs": [
+    {
+      "name": "raw",
+      "type": {
+        "kind": "artifact",
+        "format": "table/v1"
+      }
+    },
+    {
+      "name": "eval",
+      "type": {
+        "kind": "artifact",
+        "format": "table/v1"
+      }
+    }
+  ]
+}
