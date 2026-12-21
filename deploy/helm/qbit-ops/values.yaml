@@ -8,6 +8,18 @@ relay:
 
 outbox:
   maxPendingRows: 20000
+  stopReserveRows: 2000
+
+storage:
+  bucket: qbit-ops
+  bucketQuotaBytes: 10737418240
+  stopReserveBytes: 2147483648
+  nodeFreeReserveBytes: 5368709120
+
+artifacts:
+  maxSizeBytes: 268435456
+  checkParallelism: 2
+  verifierTempBytes: 536870912
 
 postgresql:
   image: postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428
