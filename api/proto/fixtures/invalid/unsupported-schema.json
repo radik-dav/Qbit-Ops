@@ -1,0 +1,1 @@
+{"schema":"qbit.ops.pipeline.v2","steps":[{"id":"clean","image":"qbit-example:v1","command":["python","step.py","SECRET_COMMAND"],"resources":{"cpu_millis":500,"memory_mib":128},"timeouts":{"startup_seconds":30,"execution_seconds":60}}]}

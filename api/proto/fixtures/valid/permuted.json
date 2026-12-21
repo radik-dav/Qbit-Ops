@@ -1,0 +1,184 @@
+{
+  "external_inputs": [
+    {
+      "type": {
+        "format": "table/v1",
+        "kind": "artifact"
+      },
+      "name": "eval"
+    },
+    {
+      "type": {
+        "format": "table/v1",
+        "kind": "artifact"
+      },
+      "name": "raw"
+    }
+  ],
+  "parameters": [
+    {
+      "default": "тест 😀\n\u000f/",
+      "type": {
+        "kind": "string"
+      },
+      "name": "label"
+    },
+    {
+      "default": -0.0,
+      "type": {
+        "kind": "float64"
+      },
+      "name": "zero"
+    },
+    {
+      "default": 1e-07,
+      "type": {
+        "kind": "float64"
+      },
+      "name": "1e-7"
+    },
+    {
+      "default": 1e+21,
+      "type": {
+        "kind": "float64"
+      },
+      "name": "1e21"
+    },
+    {
+      "default": "",
+      "type": {
+        "kind": "string"
+      },
+      "name": "😀"
+    },
+    {
+      "default": false,
+      "type": {
+        "kind": "bool"
+      },
+      "name": ""
+    },
+    {
+      "default": "-9223372036854775808",
+      "type": {
+        "kind": "int64"
+      },
+      "name": "min"
+    },
+    {
+      "default": "9223372036854775807",
+      "type": {
+        "kind": "int64"
+      },
+      "name": "max"
+    }
+  ],
+  "steps": [
+    {
+      "outputs": [
+        {
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "model"
+        },
+        {
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "metrics"
+        }
+      ],
+      "inputs": [
+        {
+          "source": {
+            "external_input": "eval"
+          },
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "eval"
+        },
+        {
+          "source": {
+            "parameter": "max"
+          },
+          "type": {
+            "kind": "int64"
+          },
+          "name": "limit"
+        },
+        {
+          "source": {
+            "step_output": {
+              "port": "ready",
+              "step_id": "clean"
+            }
+          },
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "train"
+        }
+      ],
+      "timeouts": {
+        "execution_seconds": 60,
+        "startup_seconds": 30
+      },
+      "resources": {
+        "memory_mib": 128,
+        "cpu_millis": 500
+      },
+      "command": [
+        "python",
+        "step.py",
+        "sample-command-marker"
+      ],
+      "image": "qbit-example:v1",
+      "id": "train"
+    },
+    {
+      "outputs": [
+        {
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "ready"
+        }
+      ],
+      "inputs": [
+        {
+          "source": {
+            "external_input": "raw"
+          },
+          "type": {
+            "format": "table/v1",
+            "kind": "artifact"
+          },
+          "name": "raw"
+        }
+      ],
+      "timeouts": {
+        "execution_seconds": 60,
+        "startup_seconds": 30
+      },
+      "resources": {
+        "memory_mib": 128,
+        "cpu_millis": 500
+      },
+      "command": [
+        "python",
+        "step.py",
+        "sample-command-marker"
+      ],
+      "image": "qbit-example:v1",
+      "id": "clean"
+    }
+  ],
+  "schema": "qbit.ops.pipeline.v1"
+}

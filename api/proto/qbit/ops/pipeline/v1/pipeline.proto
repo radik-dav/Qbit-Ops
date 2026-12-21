@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package qbit.ops.pipeline.v1;
+
+// Правила строгого JSON v1 определены в api/proto/README.md.
+message Pipeline {
+  string schema = 1;
+  repeated Step steps = 2;
+  repeated Parameter parameters = 3;
+  repeated Port external_inputs = 4;
+}
+
+message Parameter {
+  string name = 1;
+  Type type = 2;
+  // В JSON варианты представлены одним полем default, тип задаёт type.kind.
+  oneof default_value {
+    bool bool_value = 3;
+    int64 int64_value = 4;
+    double float64_value = 5;
+    string string_value = 6;
+  }
+}
+
+message Type {
+  TypeKind kind = 1;
+  optional string format = 2;
+}
+
+enum TypeKind {
+  TYPE_KIND_UNSPECIFIED = 0;
+  TYPE_KIND_BOOL = 1;
+  TYPE_KIND_INT64 = 2;
+  TYPE_KIND_FLOAT64 = 3;
+  TYPE_KIND_STRING = 4;
+  TYPE_KIND_ARTIFACT = 5;
+}
+
+message Port {
+  string name = 1;
+  Type type = 2;
+}
+
+message StepInput {
+  string name = 1;
+  Type type = 2;
+  Source source = 3;
+}
+
+message Source {
+  oneof binding {
+    string parameter = 1;
+    string external_input = 2;
+    StepOutput step_output = 3;
+  }
+}
+
+message StepOutput {
+  string step_id = 1;
+  string port = 2;
+}
+
+message Step {
+  string id = 1;
+  string image = 2;
+  repeated string command = 3;
+  repeated StepInput inputs = 4;
+  repeated Port outputs = 5;
+  Resources resources = 6;
+  Retry retry = 7;
+  Timeouts timeouts = 8;
+  bool cache = 9;
+  reserved 10;
+  reserved "replicas";
+}
+
+message Resources {
+  uint32 cpu_millis = 1;
+  uint32 memory_mib = 2;
+  uint32 gpu = 3;
+}
+
+message Retry {
+  uint32 max_attempts = 1;
+  bool retry_on_command_error = 2;
+}
+
+message Timeouts {
+  uint32 startup_seconds = 1;
+  uint32 execution_seconds = 2;
+}
