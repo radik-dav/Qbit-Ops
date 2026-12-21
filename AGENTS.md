@@ -9,6 +9,12 @@
 3. Проверь состояние рабочей копии. Работай с одной задачей в ветке `issue-<номер>-<slug>`. Сохраняй чужие изменения.
 4. Зафиксируй в плане работы затрагиваемые модули, критерии задачи и возможные сбои. Для реализации и PR см. [процедуру](.agents/skills/qbit-issue/SKILL.md).
 
+## Spec Kit
+
+Для крупных фич и задач с существенным дизайном используется GitHub Spec Kit: конституция `.specify/memory/constitution.md`, артефакты `specs/<NNN>-<slug>/` (`spec.md` → `plan.md` → `tasks.md`), скиллы `.agents/skills/speckit-*/SKILL.md` (не редактировать вручную; ставятся `specify` CLI, интеграция `codex` кладёт их в общий `.agents/skills`). В чате Codex — `$speckit-specify` → `$speckit-plan` → `$speckit-tasks` → `$speckit-implement` → `$speckit-converge` (опционально `$speckit-clarify`, `$speckit-checklist`, `$speckit-analyze`), в других агентах — их синтаксис из `SKILL.md`. Установка CLI: `uv tool install specify-cli`; активная фича — `.specify/feature.json` (machine-local, gitignored).
+
+GitHub Issues и `docs/roadmap.md` остаются источником задач и статусов, `docs/superpowers/specs/` — действующими продуктовыми и архитектурными спецификациями, а `.agents/skills/qbit-issue/SKILL.md` — процедурой входа в задачу и PR. Модель хранения — flow-forward: завершённые `specs/<NNN>-<slug>/` остаются историческим контрактом, новое требование — новый каталог.
+
 ## Состояние и источники
 
 Сейчас доступны документы, макет и инструменты разработки. Исполняемая платформа появится в задачах M0–M5. Команды для будущих модулей добавляй только вместе с реализацией.

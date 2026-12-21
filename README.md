@@ -63,3 +63,5 @@ target/debug/qbit provisioner
 | `python3 scripts/harness.py check` | Локальная проверка структуры плана, циклов, номеров и относительных ссылок на файлы в Git. Также выполняется в CI |
 
 Вехи M0–M5 охватывают основную поставку. [Пилот ИИ](https://github.com/radik-dav/Qbit-Ops/issues/7) планируется отдельно. Для новых задач используйте шаблоны GitHub Issues, для архитектурных решений — [шаблон ADR](docs/adr/template.md).
+
+Крупные фичи и задачи с существенным дизайном идут через GitHub Spec Kit: конституция [`.specify/memory/constitution.md`](.specify/memory/constitution.md), артефакты `specs/<NNN>-<slug>/` (`spec.md` → `plan.md` → `tasks.md`), скиллы `.agents/skills/speckit-*` (CLI: `uv tool install specify-cli`). `docs/superpowers/specs/` остаются действующими спецификациями продукта, а задачи и статусы ведутся в GitHub Issues и [`docs/roadmap.md`](docs/roadmap.md).
