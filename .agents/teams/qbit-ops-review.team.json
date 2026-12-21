@@ -16,10 +16,10 @@
     },
     {
       "name": "",
-      "agent": "codex",
-      "model": "gpt-6-luna",
+      "agent": "dsh",
+      "model": "[\"deepseek-account\",\"deepseek-flash\"]",
       "effort": "low",
-      "notes": "Good at: точечный поиск по файлам и проверка ссылок/тестов; до 5k токенов.\nDo not give it: итоговое ревью, изменения контрактов и архитектуры."
+      "notes": "Good at: точечный поиск по файлам, проверка ссылок/тестов и мелкие правки на дешёвой DeepSeek-V4.1-Flash; до 5k токенов.\nDo not give it: итоговое ревью, изменения контрактов и архитектуры."
     }
   ],
   "maxMembers": 2
