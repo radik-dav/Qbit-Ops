@@ -10,9 +10,9 @@
 | Уровень | Team-файл | Режим | Агенты и модели | Бюджет токенов на запуск | Когда использовать |
 |---|---|---|---|---|---|
 | L0 — спецификация и план | `qbit-ops-plan.team.json` | `none` (lead работает один) | lead: Codex `gpt-6.3-astra`, effort `high` | до 30k | Spec Kit `spec.md`, `plan.md`, `tasks.md`, архитектура и ADR; код не менять, остановиться на одобрении плана |
-| L1 — реализация фичи | `qbit-ops-feature.team.json` | `team` | lead: Codex `gpt-6.2-sol` `high`; core: Codex `gpt-6.2-sol` `medium`; sdk: Claude `sonnet` `medium`; infra (рутина/скрипты/доки): Claude `haiku` `low`; candidates: reviewer Claude `sonnet` `high`, scout/routine: Codex `gpt-6-luna` `low` | до 80k: lead ≤15k, core ≤35k, sdk ≤15k, infra/scout ≤5k, reviewer ≤10k | реализация по уже одобренным артефактам Spec Kit, тесты, ревью-раунд; рутинные задачи — на дешёвых моделях |
-| L2 — ревью и фиксы | `qbit-ops-review.team.json` | `delegation` | lead: Claude `sonnet` `high`; fixer: Codex `gpt-6.2-sol` `medium`; scout/routine: Codex `gpt-6-luna` `low` | до 30k: lead ≤15k, fixer ≤10k, scout ≤5k | независимое ревью diff и инвариантов AGENTS/ADR, исправление найденных замечаний |
-| L3 — мелкие/механические задачи | `qbit-ops-quick.team.json` | `none` (lead работает один) | lead: Claude `haiku`, effort `low` (дешёвая модель для рутины) | до 8k | документация, форматирование, проверка ссылок, мелкие правки без изменения контрактов |
+| L1 — реализация фичи | `qbit-ops-feature.team.json` | `team` | lead: Codex `gpt-6.2-sol` `high`; core: Codex `gpt-6.2-sol` `medium`; sdk: Claude `sonnet` `medium`; infra (рутина/скрипты/доки): GLM `glm-5.4[1m]` `low`; candidates: reviewer Claude `sonnet` `high`, scout/routine: Codex `gpt-6-luna` / DeepSeek `deepseek-flash` / Kimi (лёгкий профиль) | до 80k: lead ≤15k, core ≤35k, sdk ≤15k, infra/scout ≤5k, reviewer ≤10k | реализация по уже одобренным артефактам Spec Kit, тесты, ревью-раунд; рутинные задачи — на DeepSeek/Kimi/GLM |
+| L2 — ревью и фиксы | `qbit-ops-review.team.json` | `delegation` | lead: Claude `sonnet` `high`; fixer: Codex `gpt-6.2-sol` `medium`; scout/routine: DeepSeek `deepseek-flash` `low` | до 30k: lead ≤15k, fixer ≤10k, scout ≤5k | независимое ревью diff и инвариантов AGENTS/ADR, исправление найденных замечаний |
+| L3 — мелкие/механические задачи | `qbit-ops-quick.team.json` | `none` (lead работает один) | lead: DeepSeek `deepseek-flash` (`dsh`), effort `low`; альтернатива — Kimi Light / GLM | до 8k | документация, форматирование, проверка ссылок, мелкие правки без изменения контрактов |
 
 Модели — из установленных в Orca (`orca agent models`); при недоступности
 аккаунта/модели lead может выбрать ближайшую равноценную из списка Orca, но не
@@ -21,14 +21,14 @@
 
 Для **рутинных и несложных задач** (форматирование, документация, поиск файлов,
 мелкие тесты, черновики) используются не флагманские модели, а дешёвые:
-Claude `haiku` (`low`) и Codex `gpt-6-luna` (`low`). При наличии настроенного
-провайдера `pi`/OpenRouter в кандидаты можно добавлять
-`openrouter/~deepseek/deepseek-flash-latest` или
-`openrouter/~google/gemini-flash-latest`; Kimi Code и Gemini CLI не принимают
-`--model` при запуске и работают со своим профилем (для Kimi можно заранее
-выбрать лёгкий профиль). Флагманские модели (`gpt-6.3-astra`, `gpt-6.2-sol`,
-Claude `sonnet`) остаются для планирования, реализации ядра и ревью, а не для
-рутины.
+
+- **DeepSeek-V4.1-Flash** через `dsh`: `agent: dsh`, `model: "[\"deepseek-account\",\"deepseek-flash\"]"`, `effort: low` (основной выбор для L3 и рутины);
+- **Kimi** через `kimi` без `--model` (следует заранее выбрать лёгкий профиль Kimi Light `orca-light`; Orca не передаёт Kimi модель при запуске);
+- **GLM** через `claude`: `model: glm-5.4[1m]`, `effort: low` (рутинные роли вроде infra в L1);
+- резервные дешёвые варианты: Claude `haiku` (`low`), Codex `gpt-6-luna` (`low`), при настроенном OpenRouter — `pi` с `openrouter/~deepseek/deepseek-flash-latest`.
+
+Флагманские модели (`gpt-6.3-astra`, `gpt-6.2-sol`, Claude `sonnet`) остаются для
+планирования, реализации ядра и ревью, а не для рутины.
 
 ## Как считается и ограничивается бюджет
 
