@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "qbit-ops-quick",
+  "goal": "L3: быстрые механические задачи Qbit-Ops — документация, форматирование, проверка ссылок, мелкие правки без изменения архитектуры и контрактов. Отвечать по-русски; бюджет до 8k токенов.",
+  "mode": "none",
+  "autoApprove": false,
+  "lead": { "agent": "codex", "model": "gpt-6-luna", "effort": "low" },
+  "roles": [
+    {
+      "name": "docs",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "folders": ["docs", "README.md"],
+      "instructions": "Только мелкие правки документации и проверка ссылок; код, контракты и архитектуру не менять; остановись при 8k токенов."
+    }
+  ],
+  "candidates": [],
+  "maxMembers": 1
+}

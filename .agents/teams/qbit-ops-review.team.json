@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "qbit-ops-review",
+  "goal": "L2: независимо проверить изменения после реализации по spec/plan/tasks, AGENTS.md, конституции и ADR, затем исправить только подтверждённые замечания. Отвечать по-русски; бюджет до 30k токенов на запуск.",
+  "mode": "delegation",
+  "autoApprove": false,
+  "lead": { "agent": "claude", "model": "sonnet", "effort": "high" },
+  "roles": [],
+  "candidates": [
+    {
+      "name": "",
+      "agent": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "notes": "Good at: исправление подтверждённых замечаний ревью в рамках задачи, добавление недостающих тестов и проверок; до 10k токенов.\nDo not give it: архитектурные решения, переписывание фичи, расширение scope, секреты."
+    },
+    {
+      "name": "",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "notes": "Good at: точечный поиск по файлам и проверка ссылок/тестов; до 5k токенов.\nDo not give it: итоговое ревью, изменения контрактов и архитектуры."
+    }
+  ],
+  "maxMembers": 2
+}
