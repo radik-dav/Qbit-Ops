@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "qbit-ops-feature",
+  "goal": "L1: реализовывать одобренные задачи Qbit-Ops по артефактам Spec Kit (spec.md, plan.md, tasks.md), соблюдать AGENTS.md, конституцию и ADR, писать тесты и проходить проверки. Отвечать по-русски; бюджет до 80k токенов на запуск.",
+  "mode": "team",
+  "autoApprove": false,
+  "lead": { "agent": "codex", "model": "gpt-6.2-sol", "effort": "high" },
+  "roles": [
+    {
+      "name": "core",
+      "agent": "codex",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "folders": ["crates", "api"],
+      "instructions": "Rust/Proto-ядро Qbit-Ops. Реализуй только задачи из одобренных spec/plan/tasks, читай минимально нужные файлы и ADR, запускай cargo fmt/clippy/test и harness check. Не сканируй репозиторий целиком, не меняй контракты вне задачи; остановись при 35k токенов или 25 шагах и отчитайся."
+    },
+    {
+      "name": "sdk",
+      "agent": "claude",
+      "model": "sonnet",
+      "effort": "medium",
+      "folders": ["sdk", "examples"],
+      "instructions": "Python SDK/CLI и примеры. Сверяй поведение с Rust-канонизацией и контрактами Spec Kit; тесты и минимальные правки. Не расширяй scope; остановись при 15k токенов или 15 шагах."
+    },
+    {
+      "name": "infra",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "folders": ["deploy", "scripts", ".github", "justfile"],
+      "instructions": "Инфраструктура, CI, скрипты и мелкие механические правки. Не меняй архитектурные решения и секреты; остановись при 5k токенов или 12 шагах."
+    }
+  ],
+  "candidates": [
+    {
+      "name": "",
+      "agent": "claude",
+      "model": "sonnet",
+      "effort": "high",
+      "notes": "Good at: независимое ревью diff, проверка инвариантов AGENTS/ADR, полноты тестов и критериев приёмки; до 10k токенов, только чтение и отчёт.\nDo not give it: переписывание всей фичи, расширение scope, архитектурные решения за lead."
+    },
+    {
+      "name": "",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "notes": "Good at: точечный поиск по репозиторию, список файлов/символов, мелкие тесты, форматирование; до 5k токенов.\nDo not give it: архитектурные решения, spec/plan, изменения контрактов, секреты и большие рефакторинги."
+    }
+  ],
+  "maxMembers": 3
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "name": "qbit-ops-plan",
+  "goal": "L0: готовить только артефакты Spec Kit Qbit-Ops (spec.md, plan.md, tasks.md, при необходимости research/data-model/contracts) по задачам roadmap и GitHub Issues. Код не изменять; после spec/plan остановиться и отчитаться на одобрение пользователю. Отвечать по-русски, бюджет до 30k токенов.",
+  "mode": "none",
+  "autoApprove": false,
+  "lead": { "agent": "codex", "model": "gpt-6.3-astra", "effort": "high" },
+  "roles": [
+    {
+      "name": "scout",
+      "agent": "codex",
+      "model": "gpt-6-luna",
+      "effort": "low",
+      "folders": ["crates", "deploy", "docs", "scripts"],
+      "instructions": "Только целевой поиск фактов по запросу lead; файлы не менять, spec/plan не писать, не расширять scope. Остановись при 8k токенов или 8 шагов."
+    }
+  ],
+  "candidates": [],
+  "maxMembers": 1
+}
