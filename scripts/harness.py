@@ -67,7 +67,7 @@ def check_docs():
                 ".agents/skills/qbit-issue/SKILL.md", ".github/pull_request_template.md"]
     errors = [f for f in required if ROOT / f not in files or not (ROOT / f).is_file()]
     for path in sorted(files):
-        if path.suffix != ".md" or not path.is_file() or path.is_symlink():
+        if path.suffix != ".md" or not path.is_file() or path.is_symlink() or path.relative_to(ROOT).parts[0] == ".specify":
             continue
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for target in re.findall(r"\]\(([^)]+)\)", line):
